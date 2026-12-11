@@ -2,7 +2,7 @@
 layout: default
 title: Home
 ---
-# Allen O'Leary
+# Al O'Leary
 
 Intralect, dramatect, musopoetic artisticrat, cycloflanneur
 
