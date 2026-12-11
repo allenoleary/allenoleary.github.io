@@ -10,15 +10,6 @@ feature-caption:
 
 <!--------------------------------------------------------------->
 
-<h2>The White Queen</h2>
-
-<p class="logline">A burnt-out film producer decides to settle back in the town she grew up in and discovers that the simple life is anything but.</p>
-
-<button type="button" class="collapsible" aria-label="Show details screen play called the one two three">[Details]</button>
-<div class="content">
-<p>This is a script I am currently working on and, while not production ready, is ready for reading.</p>
-</div>
-
 <!--------------------------------------------------------------->
 <h2>My Inner Orc</h2>
 
