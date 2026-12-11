@@ -258,6 +258,14 @@
   short-code: stories-in-space-not-time
   subfolderitems:
 
+- name: Odysseus in Norfolk
+  medium: On writing - poetry
+  group: article
+  logline:
+  year: 2026
+  short-code: odysseus-in-norfolk
+  subfolderitems:
+
 - name: Why write poetry?
   medium: On writing - poetry
   group: article
