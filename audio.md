@@ -9,6 +9,10 @@ feature-position:
 
 # Audio
 
+<p>During lockdown I started going through old poetry and thought about recording some. I downloaded a free piece of Audio Software and started tinkering.</p>
+
+<p>From there I got really into audio and 'music' making and have been steadily making work since. Still learning a lot here but find it really interesting and satisfying. There is something good about being able to conceive and realise something in hours or weeks rather than years.</p>
+
 ## Voyager
 
 <p>10 tracks about space travel and the wonderfully retro Voyager mission and the people who made it happen, mashed up with samples from the 'golden record' attached to the Voyager's side.</p>
