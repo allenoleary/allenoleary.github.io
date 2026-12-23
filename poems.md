@@ -22,9 +22,7 @@ And perhaps I shouldn't care and just put stuff up here anyway.
 
 But then I still have some lingering ambition around my writing and have yet to give up dreams of publication, so, for the time being, this is a poetry page without any poetry on it.
 
-If you want to be on very occiasional mailing list for poetry you can [sign up here](https://tinyletter.com/allenoleary).
-
-Or read my piece on [why write poetry?](/articles/why-write-poetry.html)
+You can read my piece on [why write poetry?](/articles/why-write-poetry.html)
 
 ## Manhire
 
