@@ -19,7 +19,7 @@ feature-caption:
 
 <p>This uses a bit of basic flash programming to create a visual/soundscape based on keyboard input.</p>
 
-<button type="button" class="collapsible" aria-label="Show details on the hypertext project called A Thread">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: Synaesthesia - 2001">Details [+]</button>
   <div class="content">
   <p>You will need to have a (rare) flash enabled browser and grant Flash plugin access to use this one.</p>
   <p><a href="/assets/archive/1999-athread/index.htm" class="reviews" window="\_blank">Start A Thread</a></p>
@@ -31,7 +31,7 @@ feature-caption:
 
 <p class="logline">Don't pull that... A short hypertext work about consequences.</p>
 
-<button type="button" class="collapsible" aria-label="Show details on the hypertext project called A Thread">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: A thread">Details [+]</button>
   <div class="content">
   <p><img src="/assets/img/thread.jpg" width="100%"></p>
   <p>A short hypertext creative about what starts when you pick a thread off a stranger's coat. This won The Country Road Hypertext writing prize in 2001.</p>
@@ -43,7 +43,7 @@ feature-caption:
 
 <p class="logline">An extended and exploratory hypertext piece about the then new Melbourne Casino.</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called The Rig">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: The Casino Project - 1998">Details [+]</button>
 <div class="content">
 
     <p><img src="/assets/img/casino.jpg" width="100%"></p>
@@ -58,7 +58,7 @@ feature-caption:
 
 <p class="logline">Theories of self identity in the age of the Network; a hyper essay - 1997</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called Boy on a bike">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: S.I.N. (Self Intra Network)">Details [+]</button>
 <div class="content">
 
     <p><img src="/assets/img/sin.jpg" width="100%"></p>
@@ -76,7 +76,7 @@ feature-caption:
 
 <p class="logline">10k words on being Virtually Unreal.</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called Boy on a bike">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: Theatre in the age of Intelligent Machines">Details [+]</button>
 <div class="content">
 
 <p>This essay, written for no other reason than I wanted to write it, is about identity and the virtual. In some senses theatre has always been virtual, so there is rich ground here in looking at Theatre through the lens of technology rather than performance. </p>

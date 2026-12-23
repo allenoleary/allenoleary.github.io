@@ -15,7 +15,7 @@ feature-caption:
 
 <p class="logline">Paranoia and magic at a Lord of the Rings Convention</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called The Rig">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: My Inner Orc">Details [+]</button>
 <div class="content">
 
 <p><img src="/assets/img/my-inner-orc.jpg" width="100%"></p>
@@ -35,7 +35,7 @@ With: Eleanor Lawrence, Aaron Buskin, Kane Bixley, Emma Deakin, Emma Newborn</p>
 
 <p class="logline">Based on real events this is a play about soldiers refusing to go back to a war they had stopped believing in.</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called Boy on a bike">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: Fond Love and Kisses">Details [+]</button>
 <div class="content">
 
 <p><img src="/assets/img/flak.jpg" width="100%"></p>
@@ -59,7 +59,7 @@ With: Kelson Henderson, Danielle Mason, Mick Rose, Danielle Mason, Jo Smith<br /
 
 <p class="logline">A black comedy of sexual manners.</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called the one two three">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: Deviations">Details [+]</button>
 <div class="content">
 
 
@@ -78,7 +78,7 @@ With: Michael Butcher, Lenore McGregor, Pip Branson, Lucie O’Brien</p>
 
 <p class="logline">A Victorian Sci-fi Vampire play about colonialism and empire.</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called the one two three">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: The Vampyre Dances">Details [+]</button>
 <div class="content">
 
 
@@ -102,7 +102,7 @@ With: Jacob Rajan, Claire Waldron, Peter Hambleton, Malcolm Murray, Geraldine Br
 
 <p class="logline">A radio play about a cycle courier has to get sperm across town on the hottest day of the year.</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called the one two three">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: Ride on time">Details [+]</button>
 <div class="content">
 <p  class="details"><b>RadioNZ, CBC: 2000, 2005, 2008, 2017</b><br />
 </p></div>
@@ -113,7 +113,7 @@ With: Jacob Rajan, Claire Waldron, Peter Hambleton, Malcolm Murray, Geraldine Br
 
 <p class="logline">A radio play about two writers who mix business and pleasure while trying to write a grity thriller set in a fishing town.</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called the one two three">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: Ngawi">Details [+]</button>
 <div class="content">
 <p  class="details"><b>Radio NZ: 1995</b><br />
 </p></div>

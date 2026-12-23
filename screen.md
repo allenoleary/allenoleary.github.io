@@ -12,7 +12,7 @@ feature-caption:
 
 <p class="logline">Logline: A middle aged woman with a settled life and a family seeks revenge when her lover is assassinated in flagrante.</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called the one two three">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: The 123">Details [+]</button>
 <div class="content">
 <p>I've always liked the kind of thriller where someone normal is dumped in the middle of a confusing situation and has to work out what the hell is going on - and then take action to resolve their place in it.</p>
 <p>*The 123* started with the idea of an inversion and revenge. It inverts the trophe of cop investigating death of a member of the public. And it's about revenge as a way of finding a voice and a role in life. </p>
@@ -25,7 +25,7 @@ feature-caption:
 
 <p class="logline">Logline: A film crew visit the worlds deepest-drilling Oil Rig only to discover that it is inhabited by a monster from the deep that takes human form.</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called The Rig">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: The Rig">Details [+]</button>
 <div class="content">
 <p>For a while I was obsessed with oil rigs - these massive structures that are industrial but also at the mercy of the elements - water and fire.</p>
 <p>*The Rig* is a creature horror where the creature is the embodiment of Mother Nature. An MP and an attending news film crew are flown out to The Rig as part of a PR greenwashing campaign before things go horribly wrong.</p>
@@ -39,7 +39,7 @@ feature-caption:
 
 <p class="logline">Logline: A child in the middle of a messy divorce falls in love with a friend who doesn't feel the same way.</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called Boy on a bike">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: Boy on a bike">Details [+]</button>
 <div class="content">
 
 <p>*Boy on a bike* is a personal project, a classic coming of age script. It's also brutal about divorce and honest about teenage sexuality. This is the first screenplay I wrote where I really got writing for screen and thought - yes, I can make the transition from stageplays. </p>
@@ -51,7 +51,7 @@ feature-caption:
 
 <p class="logline">Logline: A dyslexic amateur philospher-crim gets his neighbour to help him steal his ex-girlfriends bath - with tragic consequences.</p>
 
-<button type="button" class="collapsible" aria-label="Show details screen play called Boy on a bike">Details [+]</button>
+<button type="button" class="collapsible" aria-label="Details: Taking a bath (short)">Details [+]</button>
 <div class="content">
 
 <p class="details">12 minute 16mm short-  shown NZ Film festival 1995 and SBS TV (Aust)
