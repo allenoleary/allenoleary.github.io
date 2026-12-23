@@ -18,7 +18,7 @@ feature-caption:
 <button type="button" class="collapsible" aria-label="Details: My Inner Orc">Details [+]</button>
 <div class="content">
 
-<p><img src="/assets/img/my-inner-orc.jpg" width="100%"></p>
+<p><img src="/assets/img/my-inner-orc.jpg" alt="Two women with long hair and pointed elf ears stare warily off to one side." width="100%"></p>
 
 <p class="details"><b>Pleasance Theatre, London, 2010</b><br />
 A Shaky Isles production<br />
@@ -38,7 +38,7 @@ With: Eleanor Lawrence, Aaron Buskin, Kane Bixley, Emma Deakin, Emma Newborn</p>
 <button type="button" class="collapsible" aria-label="Details: Fond Love and Kisses">Details [+]</button>
 <div class="content">
 
-<p><img src="/assets/img/flak.jpg" width="100%"></p>
+<p><img src="/assets/img/flak.jpg" alt="Two actors in long brown coats grapple on a green-lit stage, blurred by movement." width="100%"></p>
 
 <p class="details"><b>Downstage theatre, Wellington, 2003</b><br />
 ‍Director – Murray Lynch.<br />
@@ -63,7 +63,7 @@ With: Kelson Henderson, Danielle Mason, Mick Rose, Danielle Mason, Jo Smith<br /
 <div class="content">
 
 
-  <p><img src="/assets/img/deviations.png" width="100%"></p>
+  <p><img src="/assets/img/deviations.png" alt="Black and white photo of two men against a dark background, one gripping the other from behind." width="100%"></p>
 <p class="details"><b>Lamama theatre, Melbourne, 2000</b><br />
 ‍
 Director – Iain Sinclair. <br />
@@ -82,7 +82,7 @@ With: Michael Butcher, Lenore McGregor, Pip Branson, Lucie O’Brien</p>
 <div class="content">
 
 
- <p><img src="/assets/img/vampyre.jpg" width="100%"></p>
+ <p><img src="/assets/img/vampyre.jpg" alt="A man in a red coat and small dark glasses stands at the front of the stage, with four people in Victorian dress behind." width="100%"></p>
 <p  class="details"><b>Circa theatre, Wellington, 1996</b><br />
 ‍
 

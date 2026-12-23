@@ -33,7 +33,7 @@ feature-caption:
 
 <button type="button" class="collapsible" aria-label="Details: A thread">Details [+]</button>
   <div class="content">
-  <p><img src="/assets/img/thread.jpg" width="100%"></p>
+  <p><img src="/assets/img/thread.jpg" alt="Opening screen of A Thread: a loose red thread hangs beside the words thread, code and stream, each with a tick box." width="100%"></p>
   <p>A short hypertext creative about what starts when you pick a thread off a stranger's coat. This won The Country Road Hypertext writing prize in 2001.</p>
   <p><a href="/assets/archive/1999-athread/index.htm" class="reviews" window="\_blank">Start A Thread</a></p>
 </div>
@@ -46,7 +46,7 @@ feature-caption:
 <button type="button" class="collapsible" aria-label="Details: The Casino Project - 1998">Details [+]</button>
 <div class="content">
 
-    <p><img src="/assets/img/casino.jpg" width="100%"></p>
+    <p><img src="/assets/img/casino.jpg" alt="Screen from The Casino Project: a pink and white grid with the words burning, while, nero and fiddling, and the questions How will I know when to stop? and Where can I go now?" width="100%"></p>
   <p>This one really pushed the envelope on what you could do with HTML at the time. Being a piece from the late 90s there are plenty of animated gifs and frames in use (one section uses 17 frame elements). It incorporates branching, random poetry concrete and an awful lot of late 90s inspired theory.  </p>
   <p>The Casino Project won the Swinburne University Coursework Award across all depts for 1998.</p>
   <p><a href="/assets/archive/1998-the-casino-project/index.html" class="reviews" window="\_blank">Start The Casino Project</a></p>
@@ -61,7 +61,7 @@ feature-caption:
 <button type="button" class="collapsible" aria-label="Details: S.I.N. (Self Intra Network)">Details [+]</button>
 <div class="content">
 
-    <p><img src="/assets/img/sin.jpg" width="100%"></p>
+    <p><img src="/assets/img/sin.jpg" alt="Screen from S.I.N.: a red figure with labelled body parts as links, under the line Where do you want to excite me today?" width="100%"></p>
 
 
 

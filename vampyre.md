@@ -27,7 +27,7 @@ Cast - Jacob Rajan, Claire Waldron, Peter Hambleton, Malcolm Murray, Geraldine B
 1996
 Download the script
 
-<img src="/assets/img/vampyr-flyer.jpg" width="100%">
+<img src="/assets/img/vampyr-flyer.jpg" alt="Flyer for The Vampyre Dances, a comedy with bite by Allen O’Leary, at Circa Theatre, opening 2 August. A man in a dark coat raises his hand beside a woman in Victorian dress." width="100%">
 
 ## From the reviews
 
