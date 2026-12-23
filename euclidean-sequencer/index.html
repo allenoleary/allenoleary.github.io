@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euclidean MIDI Sequencer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ede2c8;
+    --card: #f8f1e1;
+    --ink: #17140f;
+    --soft: #6b6152;
+    --red: #d2362a;
+    --yellow: #f1b81c;
+    --blue: #1d4b9b;
+    --violet: #5c3a8f;
+    --pink: #e7a3a0;
+    --font: "Jost", Futura, "Century Gothic", "Trebuchet MS", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font: 500 15px/1.4 var(--font);
+    min-height: 100vh;
+  }
+  /* ---- background composition ---- */
+  #canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .bgshape { transform-box: fill-box; transform-origin: center; }
+  .wrap { position: relative; z-index: 1; max-width: 1060px; margin: 0 auto; padding: 26px 16px 50px; }
+
+  /* ---- header ---- */
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 24px; margin-bottom: 22px; }
+  .title { margin: 0 auto 0 0; display: flex; align-items: center; gap: 14px; }
+  .title h1 {
+    margin: 0; font-weight: 800; font-size: clamp(30px, 6vw, 56px); line-height: .9;
+    letter-spacing: -.02em; text-transform: uppercase;
+  }
+  .title h1 small { display: block; font-size: .32em; font-weight: 500; letter-spacing: .32em; margin-top: 6px; }
+  .title svg { width: clamp(64px, 10vw, 96px); height: auto; flex: none; }
+  .status { font-size: 12px; font-weight: 500; letter-spacing: .04em; color: var(--soft); background: var(--card); border: 2px solid var(--ink); padding: 3px 10px; }
+  .status:empty { display: none; }
+  .status.ok { color: var(--ink); background: var(--yellow); }
+  .status.err { color: var(--card); background: var(--red); }
+
+  /* ---- panels ---- */
+  .panel {
+    background: var(--card); border: 2.5px solid var(--ink);
+    box-shadow: 7px 7px 0 var(--ink); padding: 14px 16px; margin-bottom: 22px;
+  }
+  .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  button {
+    font: 700 13px/1 var(--font); letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink); background: var(--card); border: 2px solid var(--ink);
+    border-radius: 0; padding: 8px 14px; cursor: pointer;
+  }
+  button:hover { background: var(--ink); color: var(--card); }
+  button.small { padding: 6px 10px; font-size: 11px; }
+  button.armed { background: var(--yellow); color: var(--ink); }
+
+  .play { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; }
+  .play:hover { background: none; color: var(--ink); }
+  .play svg { width: 58px; height: 58px; overflow: visible; transition: transform .15s; }
+  .play:hover svg { transform: rotate(-8deg) scale(1.05); }
+  .play .pc { fill: var(--red); stroke: var(--ink); stroke-width: 2.5; }
+  .play .tri { fill: var(--yellow); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  .play .sq { fill: var(--yellow); stroke: var(--ink); stroke-width: 2.5; display: none; }
+  .play .orb { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+  .play.on .pc { fill: var(--blue); }
+  .play.on .tri { display: none; }
+  .play.on .sq { display: block; }
+  .play .pl { font-size: 15px; letter-spacing: .14em; min-width: 52px; text-align: left; }
+
+  label.f { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+  input[type=number], select {
+    font: 700 16px/1 var(--font); color: var(--ink); background: transparent;
+    border: 0; border-bottom: 2.5px solid var(--ink); border-radius: 0;
+    padding: 4px 2px; width: 58px; text-align: center;
+  }
+  select { width: auto; max-width: 230px; text-align: left; font-size: 14px; cursor: pointer; }
+  select option { background: var(--card); }
+  input[type=number]:focus, select:focus, textarea:focus { outline: none; background: var(--yellow); }
+  input[type=checkbox] { appearance: none; width: 18px; height: 18px; border: 2px solid var(--ink); border-radius: 50%; margin: 0; cursor: pointer; background: var(--card); }
+  input[type=checkbox]:checked { background: radial-gradient(circle, var(--red) 0 45%, var(--card) 47%); }
+
+  /* ---- XOX pattern buttons ---- */
+  .patterns { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+  .patterns .lbl { font-weight: 800; font-size: 13px; letter-spacing: .3em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .xox { display: grid; grid-template-columns: repeat(8, 54px); gap: 10px; }
+  .xox button { width: 54px; height: 54px; padding: 0; border: 0; background: none; }
+  .xox button:hover { background: none; }
+  .xox svg { width: 54px; height: 54px; overflow: visible; display: block; transition: transform .15s; }
+  .xox button:hover svg { transform: rotate(-6deg) scale(1.06); }
+  .xox .xs > * { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  .xox .orbit { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-dasharray: 3 4; opacity: 0; }
+  .xox text { font: 800 17px var(--font); text-anchor: middle; fill: var(--ink); }
+  .xox .active .xs > * { fill: var(--sc); }
+  .xox .active text { fill: var(--tx); }
+  .xox .active .orbit { opacity: 1; animation: spin 8s linear infinite; transform-origin: 27px 27px; }
+  .xox .queued .xs > * { animation: blink .3s steps(2, start) infinite; fill: var(--sc); }
+  .xox .target svg { transform: rotate(10deg); }
+  .xox .target .xs > * { stroke-dasharray: 5 4; }
+  @keyframes blink { to { fill: var(--card); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- channels ---- */
+  .channels { display: grid; gap: 22px; }
+  .ch {
+    display: grid; grid-template-columns: 170px 1fr; gap: 20px; align-items: center;
+    background: var(--card); border: 2.5px solid var(--ink); padding: 16px 18px;
+    box-shadow: 8px 8px 0 var(--col); position: relative;
+  }
+  .ch::after { /* small geometric tab in the corner */
+    content: ""; position: absolute; top: -2.5px; right: -2.5px; width: 34px; height: 34px;
+    background: var(--col); border-left: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink);
+    clip-path: var(--tab);
+  }
+  .ch.muted { box-shadow: 8px 8px 0 var(--soft); }
+  .ch.muted .ring, .ch.muted .grid { opacity: .3; filter: grayscale(1); }
+  .ring { width: 170px; height: 170px; overflow: visible; }
+  .ring .wash { fill: var(--col); opacity: .16; }
+  .ring .poly { fill: var(--col); fill-opacity: .28; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+  .ring .rays line { stroke: var(--ink); stroke-width: 1.5; }
+  .ring .hand { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; opacity: 0; }
+  .ring .halo { fill: none; stroke: var(--ink); stroke-width: 2; opacity: 0; }
+  .ring.live .hand, .ring.live .halo { opacity: 1; }
+  .ring .hub { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
+  .ring .hitdot { fill: var(--col); stroke: var(--ink); stroke-width: 1.5; }
+  .ring .eye { fill: var(--card); }
+  .ring .rest { fill: var(--ink); }
+  .ring text { fill: var(--ink); font: 800 14px var(--font); text-anchor: middle; dominant-baseline: middle; }
+  .ring .sub { font-size: 8.5px; font-weight: 500; letter-spacing: .04em; }
+  .right { min-width: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 14px; }
+  .controls .name { font-weight: 800; font-size: 20px; text-transform: uppercase; letter-spacing: .04em; min-width: 92px; display: inline-flex; gap: 6px; align-items: baseline; }
+  .controls .name .num { display: inline-grid; place-items: center; width: 24px; height: 24px; font-size: 13px; background: var(--col); color: var(--numtx); border: 2px solid var(--ink); border-radius: 50%; align-self: center; }
+  .controls .nm { outline: none; border-bottom: 2.5px dotted transparent; }
+  .controls .nm:focus { border-bottom-color: var(--ink); }
+  .controls input[type=number] { width: 50px; }
+  .grid { display: grid; gap: 2px; }
+  .cell { height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; border-bottom: 1.5px solid var(--ink); }
+  .cell svg { width: 100%; max-width: 28px; height: 28px; overflow: visible; transition: transform .06s; }
+  .cell .shape > * { fill: var(--col); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+  .cell .rest { fill: var(--ink); }
+  .cell.beat { border-bottom-width: 4px; }
+  .cell.now { background: rgba(23, 20, 15, .08); }
+  .cell.now::before { content: ""; position: absolute; top: -6px; left: 50%; width: 0; height: 0; margin-left: -5px;
+    border: 5px solid transparent; border-top: 6px solid var(--ink); }
+  .cell.hit.now svg { transform: scale(1.4) rotate(-8deg); }
+  .cell.hit.now.skip svg { transform: scale(1.1); }
+  .cell.hit.now.skip .shape > * { fill: var(--card); stroke-dasharray: 2 2; }
+  .cell:hover { background: rgba(241, 184, 28, .3); }
+  .mute { padding: 6px 12px; font-size: 11px; }
+  .mute.on { background: var(--ink); color: var(--card); }
+  .pattern { font: 500 12px/1.2 ui-monospace, Menlo, Consolas, monospace; color: var(--soft); margin-top: 10px; letter-spacing: .25em; word-break: break-all; }
+
+  /* ---- save / load ---- */
+  details.io { margin-top: 26px; }
+  details.io summary { cursor: pointer; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; font-size: 13px; list-style: none; display: flex; align-items: center; gap: 10px; }
+  details.io summary::before { content: ""; width: 14px; height: 14px; background: var(--blue); border: 2px solid var(--ink); border-radius: 50%; transition: border-radius .2s; }
+  details.io[open] summary::before { border-radius: 0; background: var(--red); }
+  .io .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; align-items: center; }
+  .io textarea {
+    width: 100%; min-height: 260px; resize: vertical; background: var(--paper); color: var(--ink);
+    border: 2px solid var(--ink); border-radius: 0; padding: 12px;
+    font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
+  }
+  footer { margin-top: 24px; font-size: 12px; line-height: 1.8; background: var(--card); border: 2px solid var(--ink); padding: 10px 14px; display: inline-block; }
+  kbd { font: 700 11px var(--font); background: var(--ink); color: var(--card); padding: 1px 6px; }
+
+  @media (max-width: 680px) {
+    .ch { grid-template-columns: 1fr; justify-items: center; }
+    .right { width: 100%; }
+    .xox { grid-template-columns: repeat(4, 54px); }
+    .patterns .lbl { writing-mode: horizontal-tb; transform: none; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xox .active .orbit, .xox .queued .xs > * { animation: none; }
+  }
+</style>
+</head>
+<body>
+<svg id="canvas" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <pattern id="checks" width="36" height="36" patternUnits="userSpaceOnUse">
+      <rect width="36" height="36" fill="#f8f1e1"/><rect width="18" height="18" fill="#17140f"/><rect x="18" y="18" width="18" height="18" fill="#17140f"/>
+    </pattern>
+    <pattern id="stripes" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="14" height="14" fill="#f1b81c"/><rect width="5" height="14" fill="#17140f"/>
+    </pattern>
+  </defs>
+  <!-- long lines -->
+  <g stroke="#17140f" fill="none">
+    <line x1="-50" y1="140" x2="1650" y2="720" stroke-width="3"/>
+    <line x1="260" y1="1050" x2="980" y2="-50" stroke-width="1.5"/>
+    <line x1="1080" y1="1050" x2="1650" y2="260" stroke-width="7"/>
+    <line x1="0" y1="610" x2="560" y2="560" stroke-width="2"/>
+    <line x1="1180" y1="-20" x2="1420" y2="1020" stroke-width="1.2"/>
+    <path d="M60 860 Q 300 640 520 900" stroke-width="2.5"/>
+    <path d="M1180 520 A 160 160 0 0 1 1500 520" stroke-width="3"/>
+    <path d="M1210 520 A 130 130 0 0 1 1470 520" stroke-width="1.5"/>
+    <!-- fan of lines -->
+    <g stroke-width="1.3">
+      <line x1="80" y1="420" x2="330" y2="330"/><line x1="80" y1="420" x2="340" y2="380"/>
+      <line x1="80" y1="420" x2="340" y2="430"/><line x1="80" y1="420" x2="330" y2="480"/>
+      <line x1="80" y1="420" x2="310" y2="530"/>
+    </g>
+  </g>
+  <rect x="40" y="690" width="216" height="144" fill="url(#checks)" stroke="#17140f" stroke-width="3" transform="rotate(-8 148 762)"/>
+  <rect x="1300" y="610" width="120" height="120" fill="url(#stripes)" stroke="#17140f" stroke-width="3" transform="rotate(18 1360 670)"/>
+  <!-- channel 1: red square -->
+  <g id="bg0" class="bgshape">
+    <rect x="60" y="80" width="190" height="190" fill="#d2362a" stroke="#17140f" stroke-width="3" transform="rotate(-14 155 175)"/>
+    <circle cx="155" cy="175" r="38" fill="#17140f"/>
+  </g>
+  <!-- channel 2: yellow triangle -->
+  <g id="bg1" class="bgshape">
+    <polygon points="230,960 560,960 380,610" fill="#f1b81c" stroke="#17140f" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="390" cy="860" r="26" fill="#1d4b9b"/>
+  </g>
+  <!-- channel 3: blue circle with halo -->
+  <g id="bg2" class="bgshape">
+    <circle cx="1390" cy="220" r="250" fill="none" stroke="#17140f" stroke-width="2"/>
+    <circle cx="1390" cy="220" r="205" fill="#1d4b9b" fill-opacity=".92"/>
+    <circle cx="1420" cy="200" r="92" fill="#f1b81c"/>
+    <circle cx="1440" cy="190" r="34" fill="#17140f"/>
+  </g>
+  <!-- channel 4: violet cluster -->
+  <g id="bg3" class="bgshape">
+    <circle cx="1500" cy="860" r="130" fill="#5c3a8f" fill-opacity=".9"/>
+    <circle cx="1450" cy="830" r="62" fill="#e7a3a0"/>
+    <circle cx="1450" cy="830" r="62" fill="none" stroke="#17140f" stroke-width="2"/>
+    <circle cx="1560" cy="930" r="22" fill="#d2362a"/>
+  </g>
+  <!-- small floating circles -->
+  <g stroke="#17140f" stroke-width="2">
+    <circle cx="700" cy="960" r="18" fill="#d2362a"/>
+    <circle cx="745" cy="985" r="9" fill="#17140f"/>
+    <circle cx="1100" cy="940" r="28" fill="#f8f1e1"/>
+    <circle cx="1100" cy="940" r="12" fill="#1d4b9b"/>
+    <circle cx="300" cy="560" r="14" fill="#f1b81c"/>
+    <circle cx="1250" cy="420" r="10" fill="#d2362a"/>
+    <circle cx="880" cy="980" r="40" fill="none"/>
+  </g>
+  <polygon points="1040,40 1110,40 1075,100" fill="#d2362a" stroke="#17140f" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>
+<div class="wrap" role="main">
+  <header>
+    <div class="title">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="58" cy="44" r="34" fill="#1d4b9b" stroke="#17140f" stroke-width="3"/>
+        <circle cx="64" cy="38" r="13" fill="#f1b81c"/>
+        <polygon points="8,92 46,92 27,52" fill="#f1b81c" stroke="#17140f" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="60" y="66" width="26" height="26" fill="#d2362a" stroke="#17140f" stroke-width="3" transform="rotate(12 73 79)"/>
+        <line x1="2" y1="20" x2="98" y2="70" stroke="#17140f" stroke-width="2"/>
+      </svg>
+      <h1>Euclidean<small>four voices · midi</small></h1>
+    </div>
+    <span id="midiStatus" class="status" role="status">MIDI: not connected</span>
+  </header>
+
+  <div class="panel transport">
+    <button id="playBtn" class="play" aria-label="Play / stop">
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <circle class="orb" cx="30" cy="30" r="34"/>
+        <circle class="pc" cx="30" cy="30" r="27"/>
+        <polygon class="tri" points="23,16 46,30 23,44"/>
+        <rect class="sq" x="19" y="19" width="22" height="22"/>
+      </svg>
+      <span class="pl">Play</span>
+    </button>
+    <label class="f">BPM <input id="bpm" type="number" min="20" max="300" value="120"></label>
+    <label class="f">Step
+      <select id="rate">
+        <option value="1">1/4</option>
+        <option value="2">1/8</option>
+        <option value="3">1/8T</option>
+        <option value="4" selected>1/16</option>
+        <option value="6">1/16T</option>
+        <option value="8">1/32</option>
+      </select>
+    </label>
+    <label class="f">Swing % <input id="swing" type="number" min="50" max="75" value="50"></label>
+    <label class="f">MIDI Out <select id="midiOut"><option value="">— none —</option></select></label>
+    <label class="f"><input id="clockOut" type="checkbox"> Send clock</label>
+    <label class="f"><input id="preview" type="checkbox"> Preview sound</label>
+  </div>
+
+  <div class="panel patterns">
+    <span class="lbl">Patterns</span>
+    <div class="xox" id="xox" role="group" aria-label="Patterns"></div>
+    <label class="f">Switch
+      <select id="switchMode">
+        <option value="bar" selected>Next bar</option>
+        <option value="instant">Instant</option>
+      </select>
+    </label>
+    <button id="copyBtn" class="small" title="Copy the current pattern into another slot">Copy to…</button>
+    <span id="patStatus" class="status" role="status"></span>
+  </div>
+
+  <div class="channels" id="channels"></div>
+
+  <details class="io panel" id="ioPanel">
+    <summary>Save / Load (JSON)</summary>
+    <div class="row">
+      <button id="jsonRefresh" class="small">Show current state</button>
+      <button id="jsonApply" class="small">Apply JSON below</button>
+      <button id="jsonDownload" class="small">Download .json</button>
+      <button id="jsonLoad" class="small">Load .json file…</button>
+      <input id="jsonFile" type="file" accept=".json,application/json" hidden>
+      <span id="jsonStatus" class="status" role="status"></span>
+    </div>
+    <textarea id="jsonText" aria-label="Patterns as JSON" spellcheck="false"></textarea>
+  </details>
+
+  <footer>
+    <kbd>Space</kbd> play/stop · <kbd>1</kbd>–<kbd>4</kbd> mute channel · <kbd>Shift</kbd>+<kbd>1</kbd>–<kbd>8</kbd> select pattern ·
+    click a step to change the offset so that step is first.
+    Needs Chrome, Edge or Opera (Web MIDI). Allow MIDI access when the browser asks.
+  </footer>
+</div>
+
+<script>
+(() => {
+  // ---------- Euclidean (Bjorklund) ----------
+  function bjorklund(steps, hits) {
+    if (steps <= 0) return [];
+    hits = Math.max(0, Math.min(hits, steps));
+    if (hits === 0) return Array(steps).fill(0);
+    if (hits === steps) return Array(steps).fill(1);
+    let a = Array.from({ length: hits }, () => [1]);
+    let b = Array.from({ length: steps - hits }, () => [0]);
+    while (b.length > 1) {
+      const n = Math.min(a.length, b.length);
+      const merged = [];
+      for (let i = 0; i < n; i++) merged.push(a[i].concat(b[i]));
+      const rest = a.length > n ? a.slice(n) : b.slice(n);
+      a = merged; b = rest;
+    }
+    return a.concat(b).flat();
+  }
+  function rotate(p, offset) {
+    const n = p.length; if (!n) return p;
+    const o = ((offset % n) + n) % n;
+    return p.map((_, i) => p[(i - o + n) % n]);
+  }
+
+  // ---------- State ----------
+  const NUM_SLOTS = 8;
+  const COLORS = ['--red', '--yellow', '--blue', '--violet'];
+  const NUM_TEXT = ['var(--card)', 'var(--ink)', 'var(--card)', 'var(--card)'];
+  // Kandinsky's Bauhaus pairings: red square, yellow triangle, blue circle (+ a violet half-moon)
+  const SHAPES = ['square', 'triangle', 'circle', 'semi'];
+  const SHAPE_SVG = {
+    square:   '<rect x="3" y="3" width="14" height="14"/>',
+    triangle: '<polygon points="10,1.5 18.8,17.5 1.2,17.5"/>',
+    circle:   '<circle cx="10" cy="10" r="8.2"/>',
+    semi:     '<path d="M1.2,15 A8.8,8.8 0 0 1 18.8,15 Z"/>',
+  };
+  const TABS = ['none', 'polygon(0 0,100% 0,100% 100%)', 'circle(100% at 100% 0)', 'ellipse(100% 50% at 100% 0)'];
+  const DEFAULTS = [
+    { name: 'Kick',  steps: 16, hits: 4, offset: 0, ch: 10, note: 36, vel: 110, gate: 50, prob: 100, muted: false },
+    { name: 'Snare', steps: 16, hits: 2, offset: 4, ch: 10, note: 38, vel: 100, gate: 50, prob: 100, muted: false },
+    { name: 'Hat',   steps: 16, hits: 7, offset: 0, ch: 10, note: 42, vel: 80,  gate: 30, prob: 100, muted: false },
+    { name: 'Perc',  steps: 12, hits: 5, offset: 2, ch: 10, note: 39, vel: 90,  gate: 40, prob: 100, muted: false },
+  ];
+  const LIMITS = { steps: [1, 32], hits: [0, 32], offset: [0, 31], ch: [1, 16], note: [0, 127], vel: [1, 127], gate: [5, 100], prob: [0, 100] };
+  const FIELDS = ['name', ...Object.keys(LIMITS), 'muted'];
+  const STORAGE_KEY = 'euclid-seq-v2';
+  const OLD_KEY = 'euclid-seq-v1';
+
+  function clampInt(v, lo, hi, fallback) {
+    v = parseInt(v, 10);
+    if (isNaN(v)) return fallback;
+    return Math.max(lo, Math.min(hi, v));
+  }
+  // Turn any (possibly hand-edited) channel object into a valid one
+  function cleanChannel(src, i) {
+    const d = DEFAULTS[i], c = {};
+    src = src && typeof src === 'object' ? src : {};
+    c.name = typeof src.name === 'string' && src.name.trim() ? src.name.trim().slice(0, 16) : d.name;
+    for (const k in LIMITS) c[k] = clampInt(src[k], LIMITS[k][0], LIMITS[k][1], d[k]);
+    c.muted = !!src.muted;
+    if (c.hits > c.steps) c.hits = c.steps;
+    c.offset = c.offset % c.steps;
+    return c;
+  }
+  function cleanSlot(arr) {
+    return DEFAULTS.map((_, i) => cleanChannel(Array.isArray(arr) ? arr[i] : null, i));
+  }
+  const snapshot = chs => chs.map(c => { const o = {}; FIELDS.forEach(k => o[k] = c[k]); return o; });
+
+  // slots: 8 snapshots; channels: the live working copy of the active slot
+  let slots = Array.from({ length: NUM_SLOTS }, () => cleanSlot(DEFAULTS));
+  let active = 0;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
+  if (!saved) {
+    // migrate the single-pattern save from the earlier version into slot 1
+    try {
+      const old = JSON.parse(localStorage.getItem(OLD_KEY));
+      if (Array.isArray(old)) slots[0] = cleanSlot(old);
+    } catch (e) {}
+  }
+  const channels = cleanSlot(DEFAULTS).map(c => ({ ...c, pattern: [] }));
+
+  function computePattern(c) { return rotate(bjorklund(c.steps, c.hits), c.offset); }
+
+  // ---------- Persistence / JSON ----------
+  const $ = id => document.getElementById(id);
+  const bpmEl = $('bpm'), rateEl = $('rate'), swingEl = $('swing'), clockEl = $('clockOut');
+
+  function exportState() {
+    slots[active] = snapshot(channels);
+    return {
+      app: 'euclidean-midi-sequencer', version: 2,
+      bpm: clampInt(bpmEl.value, 20, 300, 120),
+      rate: parseInt(rateEl.value, 10),
+      swing: clampInt(swingEl.value, 50, 75, 50),
+      activePattern: active + 1,
+      patterns: slots.map((s, i) => ({ number: i + 1, channels: s })),
+    };
+  }
+  function importState(obj) {
+    if (!obj || typeof obj !== 'object') throw new Error('Not a JSON object');
+    // Accept: full state, a bare array of patterns, or a single pattern (array of 4 channels)
+    let pats = obj.patterns;
+    if (Array.isArray(obj) && obj.length && Array.isArray(obj[0]?.channels || obj[0])) pats = obj;
+    if (!pats && Array.isArray(obj.channels)) pats = [obj];
+    if (!Array.isArray(pats)) throw new Error('No "patterns" array found');
+    const newSlots = Array.from({ length: NUM_SLOTS }, (_, i) => {
+      const p = pats[i];
+      return p ? cleanSlot(Array.isArray(p) ? p : p.channels) : cleanSlot(DEFAULTS);
+    });
+    slots = newSlots;
+    if (obj.bpm != null) bpmEl.value = clampInt(obj.bpm, 20, 300, 120);
+    if (obj.rate != null && [...rateEl.options].some(o => o.value === String(obj.rate))) rateEl.value = String(obj.rate);
+    if (obj.swing != null) swingEl.value = clampInt(obj.swing, 50, 75, 50);
+    pending = null;
+    loadSlot(clampInt(obj.activePattern, 1, NUM_SLOTS, 1) - 1, false);
+  }
+  let saveTimer = null;
+  function save() {
+    slots[active] = snapshot(channels);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(exportState())); } catch (e) {}
+    }, 150);
+  }
+
+  // ---------- Channel UI ----------
+  const container = $('channels');
+  const views = [];
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  channels.forEach((c, idx) => {
+    const el = document.createElement('div');
+    el.className = 'ch';
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', `Channel ${idx + 1}`);
+    el.style.setProperty('--col', `var(${COLORS[idx]})`);
+    el.style.setProperty('--numtx', NUM_TEXT[idx]);
+    el.style.setProperty('--tab', TABS[idx]);
+    el.innerHTML = `
+      <svg class="ring" viewBox="0 0 170 170" aria-hidden="true">
+        <circle class="wash" cx="85" cy="85" r="82"/>
+        <g class="rays"></g>
+        <circle cx="85" cy="85" r="62" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+        <polygon class="poly"/>
+        <line class="hand" x1="85" y1="85" x2="85" y2="23"/>
+        <g class="dots"></g>
+        <circle class="halo" cx="85" cy="23" r="12"/>
+        <circle class="hub" cx="85" cy="85" r="30"/>
+        <text x="85" y="80" class="ratio"></text>
+        <text x="85" y="96" class="sub"></text>
+      </svg>
+      <div class="right">
+        <div class="controls">
+          <span class="name"><span class="num">${idx + 1}</span><span contenteditable="true" spellcheck="false" role="textbox" aria-label="Channel ${idx + 1} name" class="nm"></span></span>
+          <label class="f">Steps <input type="number" data-k="steps" min="1" max="32"></label>
+          <label class="f">Hits <input type="number" data-k="hits" min="0" max="32"></label>
+          <label class="f">Offset <input type="number" data-k="offset" min="0" max="31"></label>
+          <label class="f">MIDI Ch <input type="number" data-k="ch" min="1" max="16"></label>
+          <label class="f">Note <input type="number" data-k="note" min="0" max="127"></label>
+          <label class="f">Vel <input type="number" data-k="vel" min="1" max="127"></label>
+          <label class="f">Gate % <input type="number" data-k="gate" min="5" max="100"></label>
+          <label class="f" title="Chance that each hit actually plays">Prob % <input type="number" data-k="prob" min="0" max="100"></label>
+          <button class="mute">Mute</button>
+        </div>
+        <div class="grid"></div>
+        <div class="pattern"></div>
+      </div>`;
+    container.appendChild(el);
+
+    const v = {
+      el,
+      inputs: [...el.querySelectorAll('input[data-k]')],
+      grid: el.querySelector('.grid'),
+      dots: el.querySelector('.dots'),
+      ring: el.querySelector('.ring'),
+      rays: el.querySelector('.rays'),
+      hand: el.querySelector('.hand'),
+      halo: el.querySelector('.halo'),
+      pos: [],
+      poly: el.querySelector('.poly'),
+      ratio: el.querySelector('.ratio'),
+      sub: el.querySelector('.sub'),
+      pat: el.querySelector('.pattern'),
+      mute: el.querySelector('.mute'),
+      nm: el.querySelector('.nm'),
+      cells: [], dotEls: [], lastStep: -1,
+    };
+    views.push(v);
+    v.nm.addEventListener('input', () => { channels[idx].name = v.nm.textContent.trim().slice(0, 16); save(); });
+    v.nm.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); v.nm.blur(); } e.stopPropagation(); });
+
+    v.inputs.forEach(inp => {
+      inp.addEventListener('input', () => applyInput(idx, inp));
+      inp.addEventListener('change', () => { applyInput(idx, inp); syncInputs(idx); });
+      inp.addEventListener('keydown', e => e.stopPropagation());
+    });
+    v.mute.addEventListener('click', () => toggleMute(idx));
+  });
+
+  function applyInput(idx, inp) {
+    const c = channels[idx], k = inp.dataset.k, lim = LIMITS[k];
+    if (inp.value === '') return;
+    c[k] = clampInt(inp.value, lim[0], lim[1], c[k]);
+    if (c.hits > c.steps) c.hits = c.steps;
+    if (c.offset >= c.steps) c.offset = c.offset % c.steps;
+    if (['steps', 'hits', 'offset', 'prob'].includes(k)) { c.pattern = computePattern(c); render(idx); }
+    save();
+  }
+  function syncInputs(idx) {
+    const c = channels[idx], v = views[idx];
+    v.inputs.forEach(inp => {
+      if (document.activeElement !== inp || inp.value === '' || +inp.value !== c[inp.dataset.k]) inp.value = c[inp.dataset.k];
+      if (inp.dataset.k === 'hits') inp.max = c.steps;
+      if (inp.dataset.k === 'offset') inp.max = Math.max(0, c.steps - 1);
+    });
+  }
+  function toggleMute(idx) {
+    const c = channels[idx];
+    c.muted = !c.muted;
+    views[idx].mute.classList.toggle('on', c.muted);
+    views[idx].mute.setAttribute('aria-pressed', c.muted);
+    views[idx].el.classList.toggle('muted', c.muted);
+    save();
+  }
+
+  function render(idx) {
+    const c = channels[idx], v = views[idx], n = c.steps;
+    syncInputs(idx);
+    if (document.activeElement !== v.nm) v.nm.textContent = c.name;
+    v.mute.classList.toggle('on', c.muted);
+    v.mute.setAttribute('aria-pressed', c.muted);
+    v.el.classList.toggle('muted', c.muted);
+
+    // linear grid
+    v.grid.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+    v.grid.innerHTML = '';
+    v.cells = c.pattern.map((hit, i) => {
+      const d = document.createElement('div');
+      d.className = 'cell' + (hit ? ' hit' : '') + (i % 4 === 0 ? ' beat' : '');
+      d.innerHTML = hit
+        ? `<svg viewBox="0 0 20 20"><g class="shape">${SHAPE_SVG[SHAPES[idx]]}</g></svg>`
+        : '<svg viewBox="0 0 20 20"><circle class="rest" cx="10" cy="10" r="2"/></svg>';
+      d.title = `Step ${i + 1}${hit ? ' (hit)' : ''}`;
+      d.addEventListener('click', () => {
+        // make the clicked step become step 1 by shifting offset
+        c.offset = ((c.offset - i) % n + n) % n;
+        c.pattern = computePattern(c); render(idx); save();
+      });
+      v.grid.appendChild(d);
+      return d;
+    });
+
+    // circular view: Kandinsky 'several circles'
+    v.dots.innerHTML = ''; v.rays.innerHTML = '';
+    const pts = [], big = n <= 24;
+    v.pos = [];
+    v.dotEls = c.pattern.map((hit, i) => {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const cos = Math.cos(a), sin = Math.sin(a);
+      const x = 85 + cos * 62, y = 85 + sin * 62;
+      v.pos.push([x, y]);
+      const g = document.createElementNS(SVGNS, 'g');
+      if (hit) {
+        pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        const ray = document.createElementNS(SVGNS, 'line');
+        ray.setAttribute('x1', 85 + cos * 70); ray.setAttribute('y1', 85 + sin * 70);
+        ray.setAttribute('x2', 85 + cos * (i % 2 ? 80 : 86)); ray.setAttribute('y2', 85 + sin * (i % 2 ? 80 : 86));
+        v.rays.appendChild(ray);
+        g.innerHTML = `<circle class="hitdot" cx="${x}" cy="${y}" r="${big ? 7.5 : 5.5}"/><circle class="eye" cx="${x}" cy="${y}" r="${big ? 3 : 2}"/>`;
+      } else {
+        g.innerHTML = `<circle class="rest" cx="${x}" cy="${y}" r="2.2"/>`;
+      }
+      v.dots.appendChild(g);
+      return g;
+    });
+    v.poly.setAttribute('points', pts.length > 1 ? pts.join(' ') : '');
+    v.ratio.textContent = `E(${c.hits},${c.steps})`;
+    v.sub.textContent = [c.offset ? `off ${c.offset}` : '', c.prob < 100 ? `${c.prob}%` : ''].filter(Boolean).join(' · ') || 'no offset';
+    v.pat.textContent = c.pattern.map(h => (h ? 'x' : '.')).join('');
+    v.lastStep = -1;
+  }
+
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bgShapes = [0, 1, 2, 3].map(i => document.getElementById('bg' + i));
+  function pulse(idx) {
+    const el = bgShapes[idx];
+    if (reduceMotion || !el || !el.animate) return;
+    el.animate([{ transform: 'scale(1.09) rotate(-2deg)' }, { transform: 'scale(1) rotate(0deg)' }],
+      { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  }
+
+  function showStep(idx, step, played) {
+    const v = views[idx];
+    if (v.lastStep === step) return;
+    if (v.lastStep >= 0 && v.cells[v.lastStep]) v.cells[v.lastStep].classList.remove('now', 'skip');
+    if (step >= 0 && v.cells[step]) {
+      v.cells[step].classList.add('now');
+      if (!played) v.cells[step].classList.add('skip');
+      const [x, y] = v.pos[step];
+      v.hand.setAttribute('x2', x); v.hand.setAttribute('y2', y);
+      v.halo.setAttribute('cx', x); v.halo.setAttribute('cy', y);
+      v.halo.setAttribute('r', played ? 14 : 10);
+      v.ring.classList.add('live');
+      if (played) pulse(idx);
+    } else {
+      v.ring.classList.remove('live');
+    }
+    v.lastStep = step;
+  }
+
+  // ---------- Pattern slots (XOX row) ----------
+  const xox = $('xox'), patStatus = $('patStatus'), copyBtn = $('copyBtn'), switchModeEl = $('switchMode');
+  let pending = null;      // slot waiting to be switched in
+  let copyArmed = false;
+  const slotBtns = Array.from({ length: NUM_SLOTS }, (_, i) => {
+    const b = document.createElement('button');
+    const shape = ['circle', 'square', 'triangle', 'semi'][i % 4];
+    const col = ['--red', '--yellow', '--blue', '--violet'][(i + Math.floor(i / 4)) % 4];
+    b.style.setProperty('--sc', `var(${col})`);
+    b.style.setProperty('--tx', col === '--yellow' ? 'var(--ink)' : 'var(--card)');
+    const geo = {
+      circle:   ['<circle cx="27" cy="27" r="21"/>', 33],
+      square:   ['<rect x="8" y="8" width="38" height="38"/>', 33],
+      triangle: ['<polygon points="27,4 50,47 4,47"/>', 39],
+      semi:     ['<path d="M3,40 A24,24 0 0 1 51,40 Z"/>', 35],
+    }[shape];
+    b.innerHTML = `<svg viewBox="0 0 54 54"><circle class="orbit" cx="27" cy="27" r="31"/><g class="xs">${geo[0]}</g><text x="27" y="${geo[1]}">${i + 1}</text></svg>`;
+    b.title = `Pattern ${i + 1} (Shift+${i + 1})`;
+    b.setAttribute('aria-label', `Pattern ${i + 1}`);
+    b.addEventListener('click', () => slotClicked(i));
+    xox.appendChild(b);
+    return b;
+  });
+
+  function updateSlotButtons() {
+    slotBtns.forEach((b, i) => {
+      b.classList.toggle('active', i === active);
+      b.setAttribute('aria-pressed', i === active);
+      b.classList.toggle('queued', i === pending && i !== active);
+      b.classList.toggle('target', copyArmed && i !== active);
+    });
+  }
+  function loadSlot(i, keepCurrent = true) {
+    if (keepCurrent) slots[active] = snapshot(channels);   // keep edits to the slot we are leaving
+    active = i;
+    const src = slots[i];
+    channels.forEach((c, k) => { Object.assign(c, src[k]); c.pattern = computePattern(c); render(k); });
+    if (pending === i) pending = null;
+    updateSlotButtons();
+    save();
+  }
+  function slotClicked(i) {
+    if (copyArmed) {
+      copyArmed = false; copyBtn.classList.remove('armed');
+      if (i !== active) {
+        slots[active] = snapshot(channels);
+        slots[i] = snapshot(channels);
+        patStatus.textContent = `Copied pattern ${active + 1} → ${i + 1}`;
+        save();
+      } else patStatus.textContent = '';
+      updateSlotButtons();
+      return;
+    }
+    patStatus.textContent = '';
+    if (!playing || switchModeEl.value === 'instant') { pending = null; loadSlot(i); }
+    else { pending = i === active ? null : i; updateSlotButtons(); }
+  }
+  copyBtn.addEventListener('click', () => {
+    copyArmed = !copyArmed;
+    copyBtn.classList.toggle('armed', copyArmed);
+    patStatus.textContent = copyArmed ? `Click a slot to copy pattern ${active + 1} into it` : '';
+    updateSlotButtons();
+  });
+
+  // ---------- JSON panel ----------
+  const jsonText = $('jsonText'), jsonStatus = $('jsonStatus');
+  function jsonMsg(text, cls) { jsonStatus.textContent = text; jsonStatus.className = 'status ' + (cls || ''); }
+  function prettyState() {
+    // pretty-print, but keep each channel on one line so 8x4 channels stay readable
+    const s = exportState();
+    const lines = [
+      '{',
+      `  "app": "${s.app}", "version": ${s.version},`,
+      `  "bpm": ${s.bpm}, "rate": ${s.rate}, "swing": ${s.swing}, "activePattern": ${s.activePattern},`,
+      '  "patterns": [',
+      s.patterns.map(p => `    { "number": ${p.number}, "channels": [\n` +
+        p.channels.map(c => '      ' + JSON.stringify(c)).join(',\n') + '\n    ]}').join(',\n'),
+      '  ]',
+      '}',
+    ];
+    return lines.join('\n');
+  }
+  jsonText.addEventListener('keydown', e => e.stopPropagation());
+  $('jsonRefresh').addEventListener('click', () => { jsonText.value = prettyState(); jsonMsg('Showing current state', ''); });
+  $('ioPanel').addEventListener('toggle', e => { if (e.target.open && !jsonText.value) jsonText.value = prettyState(); });
+  $('jsonApply').addEventListener('click', () => {
+    try { importState(JSON.parse(jsonText.value)); jsonMsg('Loaded ✓', 'ok'); }
+    catch (err) { jsonMsg('Could not load: ' + err.message, 'err'); }
+  });
+  $('jsonDownload').addEventListener('click', () => {
+    const text = prettyState();
+    jsonText.value = text;
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = document.createElement('a');
+    const d = new Date();
+    a.href = url;
+    a.download = `euclid-patterns-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    jsonMsg('Downloaded', 'ok');
+  });
+  $('jsonLoad').addEventListener('click', () => $('jsonFile').click());
+  $('jsonFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const text = await f.text();
+      importState(JSON.parse(text));
+      jsonText.value = prettyState();
+      jsonMsg(`Loaded ${f.name} ✓`, 'ok');
+    } catch (err) { jsonMsg('Could not load file: ' + err.message, 'err'); }
+    e.target.value = '';
+  });
+
+  // ---------- MIDI ----------
+  let midiAccess = null, midiOut = null;
+  const outSel = $('midiOut'), statusEl = $('midiStatus');
+  function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = 'status ' + (cls || ''); }
+
+  function refreshOutputs() {
+    const prev = outSel.value || (() => { try { return localStorage.getItem('euclid-out'); } catch (e) { return ''; } })();
+    outSel.innerHTML = '<option value="">— none —</option>';
+    if (!midiAccess) return;
+    for (const out of midiAccess.outputs.values()) {
+      const o = document.createElement('option');
+      o.value = out.id; o.textContent = out.name;
+      outSel.appendChild(o);
+    }
+    if (prev && [...outSel.options].some(o => o.value === prev)) outSel.value = prev;
+    else if (outSel.options.length > 1 && !prev) outSel.selectedIndex = 1;
+    selectOutput();
+  }
+  function selectOutput() {
+    midiOut = midiAccess && outSel.value ? midiAccess.outputs.get(outSel.value) : null;
+    try { localStorage.setItem('euclid-out', outSel.value); } catch (e) {}
+    const count = midiAccess ? midiAccess.outputs.size : 0;
+    if (midiOut) setStatus(`MIDI: ${midiOut.name}`, 'ok');
+    else if (midiAccess) setStatus(count ? 'MIDI: choose an output' : 'MIDI: no outputs found — plug in a device', '');
+  }
+  outSel.addEventListener('change', selectOutput);
+
+  if (navigator.requestMIDIAccess) {
+    navigator.requestMIDIAccess({ sysex: false }).then(acc => {
+      midiAccess = acc;
+      acc.onstatechange = refreshOutputs;
+      refreshOutputs();
+    }).catch(err => setStatus('MIDI: access denied (' + err.name + ')', 'err'));
+  } else {
+    setStatus('MIDI: Web MIDI not supported in this browser — use Chrome or Edge', 'err');
+  }
+
+  function send(bytes, t) { if (midiOut) { try { midiOut.send(bytes, t); } catch (e) {} } }
+
+  // ---------- Preview audio ----------
+  let actx = null;
+  function previewHit(chIdx, note, vel, perfTime) {
+    if (!$('preview').checked) return;
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    const when = actx.currentTime + Math.max(0, (perfTime - performance.now()) / 1000);
+    const g = actx.createGain();
+    const amp = (vel / 127) * 0.4;
+    g.connect(actx.destination);
+    if (chIdx === 2) { // hat-like noise
+      const len = 0.05, buf = actx.createBuffer(1, actx.sampleRate * len, actx.sampleRate);
+      const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = actx.createBufferSource(); src.buffer = buf;
+      const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
+      src.connect(hp); hp.connect(g);
+      g.gain.setValueAtTime(amp, when); g.gain.exponentialRampToValueAtTime(0.001, when + len);
+      src.start(when);
+    } else {
+      const o = actx.createOscillator();
+      const base = [55, 180, 0, 440][chIdx] || 220;
+      const f = base * Math.pow(2, (note - [36, 38, 42, 39][chIdx]) / 12);
+      o.type = chIdx === 0 ? 'sine' : 'triangle';
+      o.frequency.setValueAtTime(f * (chIdx === 0 ? 2.5 : 1), when);
+      o.frequency.exponentialRampToValueAtTime(f, when + 0.04);
+      o.connect(g);
+      const dur = chIdx === 0 ? 0.25 : 0.12;
+      g.gain.setValueAtTime(amp, when); g.gain.exponentialRampToValueAtTime(0.001, when + dur);
+      o.start(when); o.stop(when + dur + 0.02);
+    }
+  }
+
+  // ---------- Scheduler ----------
+  const LOOKAHEAD_MS = 120, TICK_MS = 25;
+  let playing = false, timer = null, tick = 0, origin = 0, nextTime = 0;
+  let nextClock = 0;
+  const uiQueue = [];
+  [bpmEl, swingEl].forEach(el => el.addEventListener('keydown', e => e.stopPropagation()));
+  [bpmEl, swingEl, rateEl].forEach(el => el.addEventListener('change', save));
+
+  function stepMs() {
+    const bpm = clampInt(bpmEl.value, 20, 300, 120);
+    return 60000 / bpm / parseInt(rateEl.value, 10);
+  }
+
+  function schedule() {
+    const now = performance.now();
+    const base = stepMs();
+    const swing = clampInt(swingEl.value, 50, 75, 50) / 100;
+    const barLen = parseInt(rateEl.value, 10) * 4; // steps in one 4/4 bar
+    while (nextTime < now + LOOKAHEAD_MS) {
+      // queued pattern change: at the top of the next bar, restarting all channels from step 1
+      if (pending !== null && tick % barLen === 0) {
+        loadSlot(pending);
+        origin = tick;
+      }
+      const swingOffset = (tick % 2 === 1) ? (swing - 0.5) * 2 * base : 0;
+      const t = nextTime + swingOffset;
+      const pos = tick - origin;
+      channels.forEach((c, i) => {
+        const step = pos % c.steps;
+        let played = false;
+        if (!c.muted && c.pattern[step] && Math.random() * 100 < c.prob) {
+          played = true;
+          send([0x90 | (c.ch - 1), c.note, c.vel], t);
+          send([0x80 | (c.ch - 1), c.note, 0], t + Math.max(5, base * c.gate / 100));
+          previewHit(i, c.note, c.vel, t);
+        }
+        uiQueue.push({ t, i, step, played });
+      });
+      nextTime += base;
+      tick++;
+    }
+    if (clockEl.checked) {
+      const clockMs = 60000 / clampInt(bpmEl.value, 20, 300, 120) / 24;
+      while (nextClock < now + LOOKAHEAD_MS) { send([0xF8], nextClock); nextClock += clockMs; }
+    }
+  }
+
+  function drawLoop() {
+    const now = performance.now();
+    while (uiQueue.length && uiQueue[0].t <= now) {
+      const { i, step, played } = uiQueue.shift();
+      showStep(i, step, played);
+    }
+    if (playing) requestAnimationFrame(drawLoop);
+  }
+
+  function allNotesOff() {
+    const chs = new Set(channels.map(c => c.ch - 1));
+    chs.forEach(ch => { send([0xB0 | ch, 123, 0]); });
+    channels.forEach(c => send([0x80 | (c.ch - 1), c.note, 0]));
+  }
+
+  function start() {
+    if (playing) return;
+    if (actx && actx.state === 'suspended') actx.resume();
+    if ($('preview').checked && !actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    playing = true; tick = 0; origin = 0; uiQueue.length = 0;
+    if (pending !== null) loadSlot(pending);
+    nextTime = performance.now() + 50;
+    nextClock = nextTime;
+    if (clockEl.checked) send([0xFA], nextTime - 1);
+    schedule();
+    timer = setInterval(schedule, TICK_MS);
+    requestAnimationFrame(drawLoop);
+    $('playBtn').querySelector('.pl').textContent = 'Stop';
+    $('playBtn').classList.add('on');
+  }
+  function stop() {
+    if (!playing) return;
+    playing = false;
+    clearInterval(timer);
+    if (clockEl.checked) send([0xFC]);
+    allNotesOff();
+    uiQueue.length = 0;
+    if (pending !== null) loadSlot(pending);
+    channels.forEach((_, i) => showStep(i, -1));
+    $('playBtn').querySelector('.pl').textContent = 'Play';
+    $('playBtn').classList.remove('on');
+  }
+
+  $('playBtn').addEventListener('click', () => (playing ? stop() : start()));
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.code === 'Space' && e.target.type === 'checkbox') return; // let Space tick the box
+    if (e.code === 'Space') { e.preventDefault(); playing ? stop() : start(); return; }
+    const m = /^Digit([1-8])$/.exec(e.code);
+    if (!m) return;
+    const n = parseInt(m[1], 10);
+    if (e.shiftKey) { e.preventDefault(); slotClicked(n - 1); }
+    else if (n <= 4) toggleMute(n - 1);
+  });
+  window.addEventListener('beforeunload', () => {
+    allNotesOff();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(exportState())); } catch (e) {}
+  });
+
+  // ---------- Boot ----------
+  if (saved) {
+    try { importState(saved); } catch (e) { loadSlot(0, false); }
+  } else {
+    loadSlot(0, false);
+  }
+})();
+</script>
+</body>
+</html>
